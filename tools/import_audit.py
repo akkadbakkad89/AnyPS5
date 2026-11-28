@@ -31,6 +31,7 @@ _QUALIFIED_KEYWORDS = frozenset({
 })
 _WRAPPER_CANDIDATE = re.compile(r"\)\s*(?:const\s*)?(?:noexcept\s*)?(?:->\s*[\w:<>*&\s]+?)?\{")
 BRANCH_VARIANT_LIMIT = 256
+BRANCH_VARIANT_ENUMERATION_LIMIT = 16 * BRANCH_VARIANT_LIMIT
 PE_DIRECTORY_OFFSET = {0x20b: 112, 0x10b: 96}
 ELF_SYMBOL_TAGS = {
     2: "DT_PLTRELSZ", 7: "DT_RELA", 8: "DT_RELASZ", 9: "DT_RELAENT",
@@ -46,6 +47,10 @@ SCE_TABLE_TAGS = (0x61000035, 0x61000037, 0x61000039, 0x6100003b)
 
 
 class AuditError(Exception):
+    pass
+
+
+class BranchVariantOverflow(Exception):
     pass
 
 
@@ -819,6 +824,37 @@ def function_exit(body):
     return False
 
 
+_INERT_TEXT = re.compile(r"[(){}]|\b(?:return|throw|goto|break|continue|case|if|else|for|while|switch|do)\b")
+
+
+def _inert_text(piece):
+    return not _INERT_TEXT.search(piece)
+
+
+def _branch_group_inert(group):
+    for alternative in group["alternatives"]:
+        for item in alternative:
+            if isinstance(item, str):
+                if not _inert_text(item):
+                    return False
+            elif not _branch_group_inert(item):
+                return False
+    return True
+
+
+def _collapse_inert_branches(items):
+    out = []
+    for item in items:
+        if isinstance(item, str):
+            out.append(item)
+        elif _branch_group_inert(item):
+            continue
+        else:
+            group = {"alternatives": [_collapse_inert_branches(alternative) for alternative in item["alternatives"]], "default": item["default"]}
+            out.append(group)
+    return out
+
+
 def branch_variants(body):
     if "#" not in body:
         return iter((body,))
@@ -874,12 +910,18 @@ def branch_variants(body):
                 return
 
     def limited(variants):
+        seen = set()
         for count, variant in enumerate(variants, 1):
-            if count > BRANCH_VARIANT_LIMIT:
-                raise AuditError(f"more than {BRANCH_VARIANT_LIMIT} preprocessor branch combinations in one function")
+            if count > BRANCH_VARIANT_ENUMERATION_LIMIT:
+                raise BranchVariantOverflow(f"more than {BRANCH_VARIANT_LIMIT} preprocessor branch combinations in one function")
+            if variant in seen:
+                continue
+            if len(seen) >= BRANCH_VARIANT_LIMIT:
+                raise BranchVariantOverflow(f"more than {BRANCH_VARIANT_LIMIT} preprocessor branch combinations in one function")
+            seen.add(variant)
             yield variant
 
-    return limited(expand(root))
+    return limited(expand(_collapse_inert_branches(root)))
 
 
 def variant_calls(body):
@@ -973,7 +1015,11 @@ def always_stub_calls(text):
         if name not in possible:
             continue
         for body in bodies:
-            helpers.setdefault(name, []).extend(variant_calls(body))
+            try:
+                helpers.setdefault(name, []).extend(variant_calls(body))
+            except BranchVariantOverflow:
+                print(f"warning: {name}: preprocessor branch combinations exceed {BRANCH_VARIANT_LIMIT}; treating as conditional", file=sys.stderr)
+                helpers.setdefault(name, []).append(set())
     calls = {progress.STUB}
     while True:
         found = {name for name, bodies in helpers.items() if name not in calls and all(targets & calls for targets in bodies)}
@@ -1020,8 +1066,13 @@ def conditional_stubs(library):
             if "#" not in body:
                 if not _calls_any_unconditionally(body, calls):
                     conditional.add(name)
-            elif not all(_calls_any_unconditionally(variant, calls) for variant in branch_variants(body)):
-                conditional.add(name)
+            else:
+                try:
+                    if not all(_calls_any_unconditionally(variant, calls) for variant in branch_variants(body)):
+                        conditional.add(name)
+                except BranchVariantOverflow:
+                    print(f"warning: {name}: preprocessor branch combinations exceed {BRANCH_VARIANT_LIMIT}; treating as conditional", file=sys.stderr)
+                    conditional.add(name)
     return conditional
 
 
