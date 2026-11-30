@@ -186,7 +186,7 @@ int APS5_VABI _sigsuspend_nid_disambig2_nid_postfix(const GuestSignalSet* set) {
 }
 
 int APS5_VABI _umtx_op_nid_disambig2_nid_postfix(void* object, int operation, std::uint64_t value, void* sizeArgument, void* timeArgument) {
-    return _umtx_op_nid_no_patch(object, operation, value, sizeArgument, timeArgument);
+    return UmtxOpWithCaller_nid_no_patch(object, operation, value, sizeArgument, timeArgument, __builtin_return_address(0));
 }
 
 std::int64_t APS5_VABI _write_nid_disambig2_nid_postfix(int descriptor, const void* buffer, std::size_t count) {

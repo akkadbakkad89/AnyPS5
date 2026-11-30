@@ -2,6 +2,8 @@
 
 #include "prx/libc/include/GuestErrno.hpp"
 
+#include "prx/libc/include/General.hpp"
+
 #include "prx/libkernel/File/include/File.hpp"
 
 #include "prx/libkernel/Pthread/include/Atfork.hpp"
@@ -1010,7 +1012,7 @@ int APS5_VABI sceKernelStopUnloadModule_nid_no_patch(KernelModule handle, size_t
 }
 
 void APS5_VABI sceKernelSync_nid_no_patch(void) {
-    sceKernelSync();
+    SyncWrittenPaths_nid_no_patch();
 }
 
 int APS5_VABI sceKernelTriggerUserEvent_nid_no_patch(KernelEqueue eq, int id, void* udata) {

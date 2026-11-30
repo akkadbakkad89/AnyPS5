@@ -104,6 +104,10 @@ add_library(libkernel SHARED EXCLUDE_FROM_ALL
         ${CMAKE_CURRENT_SOURCE_DIR}/AppMetadata/src/ParamJsonParser.cpp
         ${CMAKE_CURRENT_SOURCE_DIR}/AppMetadata/src/ParamSfoParser.cpp
 )
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    target_link_options(libkernel PRIVATE "LINKER:-Bsymbolic-functions")
+endif()
+
 if(BUILD_TESTING)
     target_compile_definitions(libkernel PRIVATE APS5_MQUEUE_TESTING)
 endif()

@@ -1224,8 +1224,7 @@ void APS5_VABI sceKernelSync(void) {
 }
 
 void APS5_VABI sync_nid_no_patch(void) {
-    sceKernelSync();
-
+    SyncWrittenPaths_nid_no_patch();
 }
 void APS5_VABI sync_nid_postfix(void) {
     sync_nid_no_patch();

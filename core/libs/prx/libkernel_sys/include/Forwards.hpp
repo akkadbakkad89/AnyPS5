@@ -719,4 +719,6 @@ int APS5_VABI sceCoredumpSetUserDataType_nid_disambig1_nid_postfix(std::int32_t 
 int APS5_VABI sceKernelGetModuleInfo2_nid_disambig1_nid_postfix(KernelModule handle, ModuleInfo* info);
 int APS5_VABI sceKernelGetModuleList2_nid_disambig1_nid_postfix(KernelModule* handles, std::size_t count, std::size_t* actual);
 
+int APS5_VABI libkernel_sysForward_Jrs7UUkGOFo_nid_no_patch(void* info, std::size_t size);
+
 }
