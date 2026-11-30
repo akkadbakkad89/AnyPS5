@@ -1470,17 +1470,17 @@ int APS5_VABI _open_nid_no_patch(const char* path, int flags, std::uint64_t v0, 
     return open_nid_postfix(path, flags, mode);
 }
 int APS5_VABI _open_nid_postfix(const char* path, int flags, ...) {
+    std::uint64_t v0 = 0;
+    const std::uint64_t v1 = 0;
 #ifdef _WIN32
     __builtin_sysv_va_list arguments;
     __builtin_sysv_va_start(arguments, flags);
-    const std::uint64_t v0 = __builtin_va_arg(arguments, std::uint64_t);
-    const std::uint64_t v1 = __builtin_va_arg(arguments, std::uint64_t);
+    if (flags & SCE_KERNEL_O_CREAT) v0 = static_cast<std::uint64_t>(__builtin_va_arg(arguments, int));
     __builtin_sysv_va_end(arguments);
 #else
     std::va_list arguments;
     va_start(arguments, flags);
-    const std::uint64_t v0 = va_arg(arguments, std::uint64_t);
-    const std::uint64_t v1 = va_arg(arguments, std::uint64_t);
+    if (flags & SCE_KERNEL_O_CREAT) v0 = static_cast<std::uint64_t>(va_arg(arguments, int));
     va_end(arguments);
 #endif
     return _open_nid_no_patch(path, flags, v0, v1);

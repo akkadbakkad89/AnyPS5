@@ -50,7 +50,7 @@ int APS5_VABI _setsockopt_nid_no_patch(int descriptor, int level, int option, co
 int APS5_VABI _sigaction_nid_no_patch(int guest, const GuestSigaction* action, GuestSigaction* previous);
 int APS5_VABI _sigprocmask_nid_no_patch(int how, const GuestSignalSet* set, GuestSignalSet* previousSet);
 int APS5_VABI _sigsuspend_nid_no_patch(const GuestSignalSet* set);
-int APS5_VABI _umtx_op_nid_no_patch(void* object, int operation, std::uint64_t value, void* sizeArgument, void* timeArgument);
+int APS5_VABI _umtx_op_nid_no_patch(void* object, int operation, std::uint64_t value, void* sizeArgument, void* timeArgument, const void* caller);
 std::int64_t APS5_VABI _write_nid_no_patch(int descriptor, const void* buffer, std::size_t count);
 int64_t APS5_VABI _writev_nid_no_patch(int d, const KernelIovec* iov, int iovcnt);
 int APS5_VABI accept_nid_no_patch(int descriptor, void* address, std::uint32_t* length);
