@@ -1166,7 +1166,7 @@ int APS5_VABI _umtx_op_nid_no_patch(void* object, int operation, std::uint64_t v
     return -1;
 }
 int APS5_VABI _umtx_op_nid_postfix(void* object, int operation, std::uint64_t value, void* sizeArgument, void* timeArgument) {
-    return UmtxOpWithCaller_nid_no_patch(object, operation, value, sizeArgument, timeArgument, __builtin_return_address(0));
+    return _umtx_op_nid_no_patch(object, operation, value, sizeArgument, timeArgument, __builtin_return_address(0));
 }
 
 
